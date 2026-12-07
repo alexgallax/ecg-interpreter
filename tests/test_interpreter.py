@@ -1,3 +1,4 @@
+import allure
 import pytest
 
 from ecg_interpreter.ecg.interpreter import interpret_ecg
@@ -5,6 +6,7 @@ from ecg_interpreter.models.ecg_data import ECGData, Rhythm, STSegment
 from ecg_interpreter.models.interpretation import Diagnosis, Interpretation, Urgency
 
 
+@allure.title("Диагноз и срочность по ЧСС ({param_id})")
 @pytest.mark.parametrize(
     ("heart_rate", "expected"),
     [
@@ -25,6 +27,7 @@ def test_interpret_ecg_uses_heart_rate_without_other_signs(
     assert result == expected, f"При ЧСС {heart_rate} ожидалось {expected}"
 
 
+@allure.title("Диагноз и срочность по признакам ЭКГ ({param_id})")
 @pytest.mark.parametrize(
     ("reading", "expected"),
     [
@@ -88,11 +91,13 @@ def test_interpret_ecg_applies_diagnostic_rules(
     assert result == expected, f"Для {reading} ожидалось {expected}"
 
 
+@allure.title("Без измерения ЭКГ интерпретация вызывает ошибку")
 def test_interpret_ecg_requires_a_reading():
     with pytest.raises(ValueError, match="Данные ЭКГ не могут быть пустыми"):
         interpret_ecg(None)
 
 
+@allure.title("Интерпретация отклоняет недопустимую ЧСС ({param_id})")
 @pytest.mark.parametrize(
     ("heart_rate", "message"),
     [
