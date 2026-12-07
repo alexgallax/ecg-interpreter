@@ -15,3 +15,8 @@ def make_reading():
         return ECGData(heart_rate, rhythm, st_segment, q_wave)
 
     return create_reading
+
+
+@pytest.fixture
+def readings(request: pytest.FixtureRequest, make_reading) -> list[ECGData]:
+    return [make_reading(heart_rate=rate) for rate in request.param]
