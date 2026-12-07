@@ -86,3 +86,28 @@ def test_interpret_ecg_applies_diagnostic_rules(
     result = interpret_ecg(reading)
 
     assert result == expected, f"Для {reading} ожидалось {expected}"
+
+
+def test_interpret_ecg_requires_a_reading():
+    with pytest.raises(ValueError, match="Данные ЭКГ не могут быть пустыми"):
+        interpret_ecg(None)
+
+
+@pytest.mark.parametrize(
+    ("heart_rate", "message"),
+    [
+        pytest.param(-0.1, "не может быть отрицательным", id="below-0"),
+        pytest.param(-28.0, "не может быть отрицательным", id="negative"),
+        pytest.param(300.1, "физиологически невозможно", id="above-300"),
+        pytest.param(380.0, "физиологически невозможно", id="far-above-300"),
+        pytest.param(None, "Значение ЧСС не может быть пустыми", id="missing"),
+        pytest.param(float("nan"), "должно быть конечным числом", id="nan"),
+    ],
+)
+def test_interpret_ecg_rejects_invalid_heart_rate_without_other_signs(
+    make_reading, heart_rate: float | None, message: str
+):
+    reading = make_reading(heart_rate=heart_rate)
+
+    with pytest.raises(ValueError, match=message):
+        interpret_ecg(reading)
