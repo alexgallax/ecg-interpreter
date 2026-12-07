@@ -1,3 +1,4 @@
+import allure
 import pytest
 
 from ecg_interpreter.ecg.heart_rate_analyser import (
@@ -9,6 +10,7 @@ from ecg_interpreter.models.ecg_data import ECGData
 from ecg_interpreter.models.interpretation import Diagnosis
 
 
+@allure.title("Классификация ЧСС ({param_id})")
 @pytest.mark.parametrize(
     ("heart_rate", "expected"),
     [
@@ -35,6 +37,7 @@ def test_analyze_heart_rate_classifies_valid_values(
     assert result == expected, f"При ЧСС {heart_rate} ожидался диагноз {expected.value}"
 
 
+@allure.title("Анализ отклоняет недопустимую ЧСС ({param_id})")
 @pytest.mark.parametrize(
     ("heart_rate", "message"),
     [
@@ -53,6 +56,7 @@ def test_analyze_heart_rate_rejects_invalid_values(heart_rate: float | None, mes
         analyze_heart_rate(heart_rate)
 
 
+@allure.title("Средняя ЧСС по набору измерений ({param_id})")
 @pytest.mark.parametrize(
     ("readings", "expected"),
     [
@@ -67,6 +71,7 @@ def test_average_heart_rate_counts_each_reading(readings: list[ECGData], expecte
     assert result == pytest.approx(expected), f"Ожидалась средняя ЧСС {expected}"
 
 
+@allure.title("Для средней ЧСС нужен непустой набор ({param_id})")
 @pytest.mark.parametrize(
     "dataset",
     [pytest.param([], id="empty"), pytest.param(None, id="missing")],
@@ -76,6 +81,7 @@ def test_average_heart_rate_requires_readings(dataset: list[ECGData] | None):
         average_heart_rate(dataset)
 
 
+@allure.title("Минимальная и максимальная ЧСС ({param_id})")
 @pytest.mark.parametrize(
     ("readings", "expected"),
     [
@@ -94,6 +100,7 @@ def test_heart_rate_range_returns_min_and_max(
     assert result == expected, f"Ожидалась пара (минимум, максимум) {expected}"
 
 
+@allure.title("Диапазон ЧСС без измерений вызывает исключение ({param_id})")
 @pytest.mark.parametrize(
     ("dataset", "error", "message"),
     [
