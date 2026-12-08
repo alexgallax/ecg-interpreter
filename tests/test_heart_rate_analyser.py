@@ -62,6 +62,12 @@ def test_analyze_heart_rate_rejects_invalid_values(heart_rate: float | None, mes
     [
         pytest.param((93.4, 66.2, 78.9, 66.2), 76.175, id="fractional-rates-with-repeat"),
         pytest.param((86.4,), 86.4, id="single-reading"),
+        pytest.param((60, 81), 70.5, id="two-readings"),
+        pytest.param((70, 70, 70), 70, id="equal-rates"),
+        pytest.param((0, 0, 0), 0, id="zero-rates"),
+        pytest.param((60, 70, 80), 70, id="integer-rates"),
+        pytest.param((60, 70.5, 84), 71.5, id="mixed-rates"),
+        pytest.param((0, 60, 90), 50, id="zero-and-positive-rates"),
     ],
     indirect=["readings"],
 )
@@ -89,6 +95,9 @@ def test_average_heart_rate_requires_readings(dataset: list[ECGData] | None):
         pytest.param((86.4,), (86.4, 86.4), id="single-reading"),
         pytest.param((71.8, 71.8), (71.8, 71.8), id="equal-rates"),
         pytest.param((145.0, 300.0, 0.0), (0.0, 300.0), id="outer-limits"),
+        pytest.param((60, 70, 80, 90), (60, 90), id="ascending-rates"),
+        pytest.param((90, 80, 70, 60), (60, 90), id="descending-rates"),
+        pytest.param((70, 90, 60, 80), (60, 90), id="shuffled-rates"),
     ],
     indirect=["readings"],
 )
